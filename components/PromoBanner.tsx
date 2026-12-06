@@ -10,25 +10,25 @@ const translations = {
     ar: {
         badge: "عرض خاص",
         title: "احصل على الـ QR Code الخاص بنشاطك",
-        highlight: "واستمتع بأول ٣ شهور مجاناً",
+        highlight: "واستمتع بأول شهر مجاناً",
         points: ["صفحة احترافية بإسمك وألوانك", "عدّل بياناتك في أي وقت بدون ما يتغير الـ QR", "إحصائيات لزيارات صفحتك"],
         cta: "ابدأ مجاناً",
-        floating: "أول ٣ شهور مجاناً",
-        fine: "بدون بطاقة دفع. بعد ٣ شهور تجدد بالسعر العادي لو حبيت تكمل.",
+        floating: "أول شهر مجاناً",
+        fine: "بدون بطاقة دفع. بعد الشهر المجاني تجدد بالسعر العادي لو حبيت تكمل.",
     },
     en: {
         badge: "Special offer",
         title: "Get a QR code for your business",
-        highlight: "and enjoy your first 3 months free",
+        highlight: "and enjoy your first month free",
         points: ["A professional page with your name and colors", "Edit your details anytime, the QR never changes", "Visit statistics for your page"],
         cta: "Start free",
-        floating: "3 months free",
-        fine: "No card needed. After 3 months you renew at the regular price, only if you want to continue.",
+        floating: "1 month free",
+        fine: "No card needed. After the free month you renew at the regular price, only if you want to continue.",
     },
 };
 
 /**
- * "Get your own QR, first 3 months free" card shown at the bottom of every client page,
+ * "Get your own QR, first month free" card shown at the bottom of every client page,
  * plus a floating button that scrolls to it while it is still further down.
  */
 export default function PromoBanner({ slug }: { slug: string }) {

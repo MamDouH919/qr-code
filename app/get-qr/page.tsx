@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import SignupForm from "@/components/SignupForm";
 
 export const metadata: Metadata = {
-    title: "احصل على QR Code الخاص بك | أول ٣ شهور مجاناً",
-    description: "اطلب صفحة QR احترافية لنشاطك وجرّبها أول ٣ شهور مجاناً. Get your own QR page, first 3 months free.",
+    title: "احصل على QR Code الخاص بك | أول شهر مجاناً",
+    description: "اطلب صفحة QR احترافية لنشاطك وجرّبها أول شهر مجاناً. Get your own QR page, first month free.",
 };
 
 type Props = { searchParams: Promise<{ ref?: string; lang?: string }> };
