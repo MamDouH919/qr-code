@@ -29,6 +29,7 @@ import {
     ProfileName,
     Spacer,
 } from "@/components/PageStyles";
+import ReviewsSection, { RatingBadge, type ReviewSummary } from "@/components/ReviewsSection";
 import DrDaliaForm from "./DrDaliaForm";
 import ArabClinicReviewDialog from "./ArabClinicReviewDialog";
 
@@ -55,6 +56,9 @@ export default function ClientLanding({ data, slug }: { data: BackendClient; slu
     );
     const [ready, setReady] = useState(false);
     const [language, setLanguage] = useState<Lang>(startLanguage);
+    // Reviews are open unless the dashboard switched them off; a missing flag means open.
+    const reviewsEnabled = data.reviewsEnabled !== false;
+    const [rating, setRating] = useState<ReviewSummary | null>(reviewsEnabled ? (data.rating ?? null) : null);
 
     const dir = language === "ar" ? "rtl" : "ltr";
     const cache = useMemo(() => createEmotionCache(dir === "rtl"), [dir]);
@@ -98,6 +102,7 @@ export default function ClientLanding({ data, slug }: { data: BackendClient; slu
                     <Spacer />
 
                     <ProfileName>{data.name}</ProfileName>
+                    {reviewsEnabled && rating && rating.count > 0 && <RatingBadge rating={rating} />}
 
                     <Stack spacing={4} mt={4}>
                         {phoneNumbers.length > 0 && (
@@ -136,6 +141,8 @@ export default function ClientLanding({ data, slug }: { data: BackendClient; slu
                         ))}
 
                         {data.branches.length > 0 && <BranchLocations branches={data.branches} splitCode={data.countryCode} />}
+
+                        {reviewsEnabled && <ReviewsSection slug={slug} language={language} onSummaryChange={setRating} />}
 
                         <PromoBanner slug={slug} />
 

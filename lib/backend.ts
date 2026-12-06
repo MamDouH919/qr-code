@@ -21,6 +21,8 @@ export type BackendBranch = {
     location: string;
 };
 
+export type BackendRating = { average: number; count: number; distribution: number[] };
+
 export type BackendClient = {
     id: string;
     active: boolean;
@@ -39,6 +41,9 @@ export type BackendClient = {
     galleries: { title: string; images: string[] }[];
     images: { logo: string; background: string; profileImage: string };
     ads: BackendAd[];
+    /** Reviews can be switched off per client in the dashboard; a missing flag means open. */
+    reviewsEnabled?: boolean;
+    rating?: BackendRating | null;
     /** Anything page-specific the dashboard stored under "Advanced". */
     autoReplyWhatsapp?: string;
     [extra: string]: unknown;
