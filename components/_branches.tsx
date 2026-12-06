@@ -201,7 +201,7 @@ export default function BranchLocations({
                                 <Paper
                                     elevation={0}
                                     sx={{
-                                        borderRadius: 4,
+                                        borderRadius: 2,
                                         overflow: 'hidden',
                                         position: 'relative',
                                         border: '1px solid',

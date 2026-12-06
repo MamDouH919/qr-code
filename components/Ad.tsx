@@ -38,7 +38,7 @@ const Ad = ({ title, description, badge, image, ctaLink, validUntil }: AdProps) 
                         position: "relative",
                         display: "block",
                         overflow: "hidden",
-                        borderRadius: 3,
+                        borderRadius: 2,
                         textDecoration: "none",
                         cursor: ctaLink ? "pointer" : "default",
                         width: "100%",

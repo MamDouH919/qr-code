@@ -61,7 +61,7 @@ export default function PromoBanner({ slug }: { slug: string }) {
                 <Paper
                     sx={{
                         p: 3,
-                        borderRadius: 3,
+                        borderRadius: 2,
                         border: 1,
                         borderColor: "primary.main",
                         backgroundImage: `linear-gradient(135deg, ${theme.palette.primary.main}22 0%, transparent 70%)`,

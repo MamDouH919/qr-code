@@ -10,6 +10,8 @@ export type ReviewItem = { id: string; name: string; rating: number; comment?: s
 export type ReviewSummary = { average: number; count: number; distribution: number[] };
 
 const PAGE_SIZE = 5;
+/** One corner radius for every card in the section (theme units, 2 = 2 x shape.borderRadius). */
+const CARD_RADIUS = 2;
 const NAME_MAX = 60;
 const COMMENT_MAX = 1000;
 
@@ -211,7 +213,7 @@ export default function ReviewsSection({
 
     return (
         <Container id={REVIEWS_ANCHOR} sx={{ scrollMarginTop: 16 }}>
-            <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: 4 }}>
+            <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: CARD_RADIUS }}>
                 <Stack spacing={3}>
                     <Typography variant="h6" component="h2" fontWeight={700}>
                         {t.title}
@@ -311,7 +313,7 @@ export default function ReviewsSection({
                     ) : (
                         <Stack spacing={2}>
                             {items.slice(0, visible).map((review) => (
-                                <Stack key={review.id} direction="row" spacing={1.5} alignItems="flex-start">
+                                <Paper key={review.id} variant="outlined" sx={{ display: "flex", gap: 1.5, alignItems: "flex-start", p: 1.5, borderRadius: CARD_RADIUS }}>
                                     <Avatar sx={{ bgcolor: "primary.main", color: "#fff", width: 40, height: 40 }}>
                                         {Array.from(review.name.trim())[0]?.toUpperCase()}
                                     </Avatar>
@@ -329,7 +331,7 @@ export default function ReviewsSection({
                                             </Typography>
                                         )}
                                     </Box>
-                                </Stack>
+                                </Paper>
                             ))}
                             {visible < items.length && (
                                 <Button onClick={() => setVisible((v) => v + PAGE_SIZE)} sx={{ textTransform: "none", alignSelf: "center" }}>
