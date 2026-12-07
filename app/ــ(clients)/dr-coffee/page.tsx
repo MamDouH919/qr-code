@@ -1,105 +1,45 @@
-"use client";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
-import { useLayoutEffect, useMemo, useState } from "react";
-import { CacheProvider } from "@emotion/react";
-import {
-    CssBaseline,
-    Stack,
-    ThemeProvider,
-} from "@mui/material";
+import ClientLanding from "@/components/ClientLanding";
+import { fetchClientPage } from "@/lib/backend";
 
-import createEmotionCache from "@/lib/create-emotion-cache";
-import getTheme from "@/lib/theme";
+/**
+ * Every client page managed in the dashboard. Older pages that still have their
+ * own folder under app/(clients) take precedence over this route, so they keep
+ * working until they are removed.
+ */
+type Props = { params: Promise<{ slug: string }> };
 
-import data from "./data.json";
-import SocialMediaLinks from "@/components/Social";
-import BranchLocations from "@/components/_branches";
-import { BackgroundContainer, BackgroundImage, Overlay, ProfileImage, ProfileImageContainer, ProfileName, Spacer } from "@/components/PageStyles";
-import LanguageIcon from "@/components/LanguageIcon";
-import GalleryCarousel from "@/components/FanceBox";
-import Footer from "@/components/Footer";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
-/* ---------------- styled components ---------------- */
+function plainDescription(d: string | { ar?: string; en?: string }): string {
+    const text = typeof d === "string" ? d : d?.ar || d?.en || "";
+    return text.length > 200 ? `${text.slice(0, 197)}…` : text;
+}
 
+export async function generateMetadata(): Promise<Metadata> {
+    const data = await fetchClientPage("dr-coffee");
+    if (!data) return { title: "Page not found", robots: { index: false } };
 
-/* ---------------- page component ---------------- */
+    const title = data.role ? `${data.name} | ${data.role}` : data.name;
+    const description = plainDescription(data.description);
+    const image = data.images.logo || undefined;
+    const url = siteUrl ? new URL(`/${data.id}`, siteUrl).toString() : undefined;
 
-const folderName = "dr-coffee";
+    return {
+        metadataBase: siteUrl ? new URL(siteUrl) : undefined,
+        title,
+        description,
+        alternates: url ? { canonical: url } : undefined,
+        icons: image ? { icon: image, apple: image } : undefined,
+        openGraph: { type: "website", url, title, description, siteName: data.name, images: image ? [{ url: image, alt: data.name }] : [] },
+        twitter: { card: "summary_large_image", title, description, images: image ? [image] : [] },
+    };
+}
 
-const DrCoffeePage = () => {
-    const [ready, setReady] = useState(false);
-    const [language, setLanguage] = useState("ar");
-
-    // RTL Emotion cache
-    const dir = language === "ar" ? "rtl" : "ltr";
-    const cache = useMemo(() => createEmotionCache(dir === "rtl"), [language]);
-
-    useLayoutEffect(() => {
-        document.documentElement.setAttribute("dir", dir);
-        setReady(true);
-    }, [language]);
-
-    const theme = useMemo(() => getTheme({
-        primaryColor: data.color,
-        secondaryColor: data.color,
-        dir: dir
-    }), [language]);
-
-    if (!ready) return null;
-
-    return (
-        <CacheProvider value={cache}>
-            <ThemeProvider theme={theme}>
-                <CssBaseline />
-                {data.multiLanguage && <LanguageIcon
-                    handleChangeLanguage={setLanguage}
-                    language={language === "ar" ? "en" : "ar"}
-                />
-                }
-                <Stack spacing={0}>
-                    {/* HEADER */}
-                    <BackgroundContainer>
-                        <BackgroundImage backgroundimage={`/${folderName}/logo.webp`}>
-                            <Overlay />
-                        </BackgroundImage>
-
-                        <ProfileImageContainer>
-                            <ProfileImage
-                                src={`/${folderName}/logo.webp`}
-                                alt="Profile"
-                            />
-                        </ProfileImageContainer>
-                    </BackgroundContainer>
-                    <Spacer />
-
-                    {/* NAME */}
-                    <ProfileName>{data.name}</ProfileName>
-
-                    <Stack spacing={4} mt={4}>
-                        {/* SOCIAL */}
-                        <SocialMediaLinks links={data.socials} />
-
-                        <GalleryCarousel
-                            images={data.menu1.map((image) => ({
-                                thumb: data.id + image,
-                                full: data.id + image,
-                            }))}
-                            height={500}
-                            title="المنيو"
-                        />
-
-
-                        {/* BRANCHES (NESTED THEME) */}
-                        <BranchLocations
-                            branches={data.branches}
-                            splitCode={data.countryCode}
-                        />
-                        <Footer />
-                    </Stack>
-                </Stack>
-            </ThemeProvider>
-        </CacheProvider>
-    );
-};
-
-export default DrCoffeePage;
+export default async function ClientPage() {
+    const data = await fetchClientPage("dr-coffee");
+    if (!data) notFound();
+    return <ClientLanding data={data} slug={"dr-coffee"} />;
+}

@@ -39,16 +39,24 @@ const Footer = ({ slug }: { slug: string }) => {
                     >
                         {/* Logo */}
                         <Box
-                            sx={{
+                            sx={slug === "osa" ? undefined : {
                                 position: 'relative',
                                 width: 40,
                                 height: 40,
                             }}
                         >
                             {slug === "osa" ?
-                                <Link href={"https://mamdouh.mountain-egy.site/"} target="_blank" rel="noopener noreferrer">
+                                <Typography
+                                    component={Link}
+                                    href={"https://mamdouh.mountain-egy.site/"}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    variant="body1"
+                                    color="text.primary"
+                                    sx={{ whiteSpace: 'nowrap', textDecoration: 'none', fontWeight: 600, '&:hover': { color: 'primary.main' } }}
+                                >
                                     Mamdouh Mohammed
-                                </Link>
+                                </Typography>
                                 : <Link href={"https://mountain-egy.site"} target="_blank" rel="noopener noreferrer">
                                     <Image
                                         src="/mountain/logo.webp"
