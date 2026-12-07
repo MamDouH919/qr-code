@@ -15,7 +15,7 @@ const translations = {
     },
 };
 
-const Footer = () => {
+const Footer = ({ slug }: { slug: string }) => {
     const currentYear = new Date().getFullYear();
     const theme = useTheme();
 
@@ -45,14 +45,18 @@ const Footer = () => {
                                 height: 40,
                             }}
                         >
-                            <Link href={"https://mountain-egy.site"} target="_blank" rel="noopener noreferrer">
-                                <Image
-                                    src="/mountain/logo.webp"
-                                    alt="Company Logo"
-                                    fill
-                                    style={{ objectFit: 'contain' }}
-                                />
-                            </Link>
+                            {slug === "osa" ?
+                                <Link href={"https://mamdouh.mountain-egy.site/"} target="_blank" rel="noopener noreferrer">
+                                    Mamdouh Mohammed
+                                </Link>
+                                : <Link href={"https://mountain-egy.site"} target="_blank" rel="noopener noreferrer">
+                                    <Image
+                                        src="/mountain/logo.webp"
+                                        alt="Company Logo"
+                                        fill
+                                        style={{ objectFit: 'contain' }}
+                                    />
+                                </Link>}
                         </Box>
 
                         {/* Copyright */}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { CacheProvider } from "@emotion/react";
 import {
     CssBaseline,
@@ -25,7 +25,7 @@ import {
 import BranchLocations from "@/components/_branches";
 import LanguageIcon from "@/components/LanguageIcon";
 import FancyboxCarousel from "@/components/FanceBox";
-import { ourClients } from "@/components/Customers";
+import { ourClients, type Client } from "@/lib/clients";
 import SaveContact from "@/components/AddToContact";
 
 import Description from "@/components/Description";
@@ -36,6 +36,17 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 const Page = () => {
     const [ready, setReady] = useState(false);
     const [language, setLanguage] = useState("ar");
+    // The backend is the source of truth; the static list shows until it answers and covers it being down or empty.
+    const [clients, setClients] = useState<Client[]>(ourClients);
+
+    useEffect(() => {
+        fetch("/api/clients")
+            .then((res) => (res.ok ? res.json() : []))
+            .then((list: Client[]) => {
+                if (Array.isArray(list) && list.length) setClients(list);
+            })
+            .catch(() => { /* keep the static list */ });
+    }, []);
 
     // RTL Emotion cache
     const cache = useMemo(() => createEmotionCache(language === "ar"), [language]);
@@ -97,7 +108,7 @@ const Page = () => {
 
                         <FancyboxCarousel
                             images={
-                                ourClients.map((client) => ({
+                                clients.filter(client => client.id !== "osa").map((client) => ({
                                     thumb: `${client.src}`,
                                     full: `${client.src}`,
                                 }))

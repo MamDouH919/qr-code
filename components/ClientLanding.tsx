@@ -146,7 +146,7 @@ export default function ClientLanding({ data, slug }: { data: BackendClient; slu
 
                         <PromoBanner slug={slug} />
 
-                        <Footer />
+                        <Footer slug={slug} />
                     </Stack>
                 </Stack>
             </ThemeProvider>

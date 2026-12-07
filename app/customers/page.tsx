@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import CustomersDashboard, { type CustomerRow } from "@/components/CustomersDashboard";
-import { fetchClientStats, type BackendClientStats } from "@/lib/backend";
+import { fetchClientRating, fetchClientStats, type BackendClientStats } from "@/lib/backend";
 import { readAllVisits } from "@/lib/visitor-store";
 import { currentDay, recentDays } from "@/lib/visitors";
 
@@ -17,6 +17,9 @@ export const metadata: Metadata = {
 
 const TREND_DAYS = 7;
 
+/** Pages that never appear on the dashboard. */
+const HIDDEN_IDS = new Set(["osa"]);
+
 function toRow(client: BackendClientStats): CustomerRow {
     const trend = client.byDay; // oldest first
     return {
@@ -27,6 +30,7 @@ function toRow(client: BackendClientStats): CustomerRow {
         today: trend[trend.length - 1] ?? 0,
         week: trend.reduce((sum, count) => sum + count, 0),
         trend,
+        rating: null,
     };
 }
 
@@ -51,6 +55,7 @@ async function localRows(day: string): Promise<CustomerRow[]> {
             today: trend[trend.length - 1] ?? 0,
             week: trend.reduce((sum, count) => sum + count, 0),
             trend,
+            rating: null,
         };
     });
 }
@@ -60,7 +65,11 @@ export default async function CustomersPage() {
     const day = backend?.days.at(-1) ?? currentDay();
     const backendIds = new Set((backend?.clients ?? []).map((client) => client.id));
     const local = (await localRows(day)).filter((row) => !backendIds.has(row.id));
-    const customers = [...(backend?.clients ?? []).map(toRow), ...local];
+    const rows = [...(backend?.clients ?? []).map(toRow), ...local].filter((row) => !HIDDEN_IDS.has(row.id));
+    const ratings = await Promise.all(
+        rows.map((row) => (backendIds.has(row.id) ? fetchClientRating(row.id) : Promise.resolve(null)))
+    );
+    const customers = rows.map((row, index) => ({ ...row, rating: ratings[index] }));
 
     return <CustomersDashboard customers={customers} day={day} />;
 }

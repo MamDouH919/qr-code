@@ -10,6 +10,7 @@ import {
     CssBaseline,
     Grid,
     InputAdornment,
+    Rating,
     Stack,
     TextField,
     ThemeProvider,
@@ -35,6 +36,8 @@ export type CustomerRow = {
     week: number;
     /** Visits per day for the last week, oldest first. */
     trend: number[];
+    /** Review summary; null when reviews are closed or unavailable. */
+    rating: { average: number; count: number } | null;
 };
 
 type Props = {
@@ -338,6 +341,24 @@ const CustomersDashboard = ({ customers, day }: Props) => {
                                             <Typography variant="body2" color="text.secondary" gutterBottom>
                                                 /{customer.id}
                                             </Typography>
+
+                                            {customer.rating && (
+                                                <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>
+                                                    <Rating
+                                                        value={Math.round(customer.rating.average * 2) / 2}
+                                                        precision={0.5}
+                                                        readOnly
+                                                        size="small"
+                                                    />
+                                                    <Typography variant="body2" fontWeight="bold">
+                                                        {customer.rating.count > 0 ? customer.rating.average.toFixed(1) : "—"}
+                                                    </Typography>
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        ({format(customer.rating.count)}{" "}
+                                                        {customer.rating.count === 1 ? "review" : "reviews"})
+                                                    </Typography>
+                                                </Stack>
+                                            )}
 
                                             <Stack direction="row" spacing={1} sx={{ mt: 1.5, flexWrap: "wrap", gap: 1 }}>
                                                 <Chip

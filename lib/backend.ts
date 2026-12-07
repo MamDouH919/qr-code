@@ -114,3 +114,22 @@ export async function fetchClientStats(days: number): Promise<{ days: string[]; 
         return null;
     }
 }
+
+/** Review summary for one page. Returns null when reviews are closed or the backend is unavailable. */
+export async function fetchClientRating(slug: string): Promise<{ average: number; count: number } | null> {
+    const base = backendUrl();
+    if (!base || !isValidSlug(slug)) return null;
+
+    try {
+        const res = await fetch(`${base}/public/clients/${encodeURIComponent(slug)}/reviews`, {
+            cache: "no-store",
+            signal: AbortSignal.timeout(5000),
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data || data.enabled === false) return null;
+        return { average: Number(data.average) || 0, count: Number(data.count) || 0 };
+    } catch {
+        return null;
+    }
+}
