@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Alert, Avatar, Box, Button, CircularProgress, Container, LinearProgress, Paper, Rating, Stack, TextField, Typography, useTheme } from "@mui/material";
-import { CheckCircleOutline, StarRounded } from "@mui/icons-material";
+import { Alert, Avatar, Box, Button, Container, LinearProgress, Paper, Rating, Stack, Typography } from "@mui/material";
+import { CheckCircleOutline, CheckCircleRounded, StarRounded } from "@mui/icons-material";
 
 export const REVIEWS_ANCHOR = "reviews";
 
@@ -12,25 +12,17 @@ export type ReviewSummary = { average: number; count: number; distribution: numb
 const PAGE_SIZE = 5;
 /** One corner radius for every card in the section (theme units, 2 = 2 x shape.borderRadius). */
 const CARD_RADIUS = 2;
-const NAME_MAX = 60;
-const COMMENT_MAX = 1000;
 
 const TEXT = {
     ar: {
         title: "التقييمات",
         reviews: (n: number) => (n === 1 ? "تقييم واحد" : n === 2 ? "تقييمان" : n <= 10 ? `${n} تقييمات` : `${n} تقييم`),
-        formTitle: "قيّم تجربتك",
-        yourRating: "تقييمك",
         star: (n: number) => `${n} من 5 نجوم`,
-        name: "الاسم",
-        comment: "تعليقك (اختياري)",
-        submit: "إرسال التقييم",
-        ratingRequired: "اختر عدد النجوم",
-        nameRequired: "الاسم مطلوب (حرفان على الأقل)",
-        thanks: "شكراً على تقييمك!",
-        already: "سبق وقيّمت هذه الصفحة",
-        tooMany: "طلبات كثيرة، حاول مرة أخرى بعد دقيقة.",
-        failed: "تعذر إرسال التقييم، حاول مرة أخرى.",
+        rateUs: "قيّمنا",
+        rateFirst: "كن أول من يقيّمنا",
+        rateCta: "قيّم تجربتك",
+        reviewed: "شكراً لتقييمك",
+        already: "سبق وقيّمت هذه الصفحة، شكراً لك!",
         empty: "كن أول من يقيّم",
         more: "عرض المزيد",
         loading: "جارٍ التحميل",
@@ -38,18 +30,12 @@ const TEXT = {
     en: {
         title: "Reviews",
         reviews: (n: number) => (n === 1 ? "1 review" : `${n} reviews`),
-        formTitle: "Rate your experience",
-        yourRating: "Your rating",
         star: (n: number) => `${n} out of 5 stars`,
-        name: "Name",
-        comment: "Your comment (optional)",
-        submit: "Submit review",
-        ratingRequired: "Choose a star rating",
-        nameRequired: "Name is required (at least 2 characters)",
-        thanks: "Thank you for your review!",
-        already: "You have already reviewed this page",
-        tooMany: "Too many requests, try again in a minute.",
-        failed: "Couldn't send your review, please try again.",
+        rateUs: "Rate us",
+        rateFirst: "Be the first to rate us",
+        rateCta: "Rate your experience",
+        reviewed: "Thanks for your review",
+        already: "You have already reviewed this page, thank you!",
         empty: "Be the first to review",
         more: "Show more",
         loading: "Loading",
@@ -58,7 +44,7 @@ const TEXT = {
 
 const storageKey = (slug: string) => `reviewed:${slug}`;
 
-function hasReviewed(slug: string): boolean {
+export function hasReviewed(slug: string): boolean {
     try {
         return window.localStorage.getItem(storageKey(slug)) === "1";
     } catch {
@@ -66,7 +52,7 @@ function hasReviewed(slug: string): boolean {
     }
 }
 
-function markReviewed(slug: string) {
+export function markReviewed(slug: string) {
     try {
         window.localStorage.setItem(storageKey(slug), "1");
     } catch {
@@ -96,120 +82,137 @@ function relativeTime(iso: string, language: "ar" | "en"): string {
     return rtf.format(0, "second");
 }
 
-/** Small stars + average for the top of the page. Tapping it scrolls to the reviews section. */
-export function RatingBadge({ rating }: { rating: ReviewSummary }) {
-    const theme = useTheme();
-    const language = theme.direction === "rtl" ? "ar" : "en";
+const scrollToReviews = () => document.getElementById(REVIEWS_ANCHOR)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+/**
+ * Sits under the page name: the average (tap to jump to the reviews) and a clear "Rate us" button.
+ * Once this visitor has reviewed, the button turns into a small thank-you.
+ */
+export function RatingHeader({
+    rating,
+    reviewed,
+    language,
+    onRate,
+}: {
+    rating: ReviewSummary | null;
+    reviewed: boolean;
+    language: "ar" | "en";
+    onRate: () => void;
+}) {
     const t = TEXT[language];
+    const hasReviews = !!rating && rating.count > 0;
 
     return (
-        <Box sx={{ display: "flex", justifyContent: "center" }}>
-            <Button
-                onClick={() => document.getElementById(REVIEWS_ANCHOR)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                aria-label={`${rating.average.toFixed(1)} - ${t.reviews(rating.count)}`}
-                sx={{ gap: 0.75, borderRadius: 990, px: 1.5, py: 0.5, textTransform: "none", color: "text.primary", bgcolor: "action.hover" }}
-            >
-                <Rating value={roundToHalf(rating.average)} precision={0.5} readOnly size="small" />
-                <Typography component="span" fontWeight={700} fontSize={14}>
-                    {rating.average.toFixed(1)}
-                </Typography>
-                <Typography component="span" color="text.secondary" fontSize={13}>
-                    ({rating.count})
-                </Typography>
-            </Button>
-        </Box>
+        <Stack direction="row" spacing={1} justifyContent="center" alignItems="center" flexWrap="wrap" useFlexGap mt={1} px={2}>
+            {hasReviews && (
+                <Button
+                    onClick={scrollToReviews}
+                    aria-label={`${rating.average.toFixed(1)} - ${t.reviews(rating.count)}`}
+                    sx={{ gap: 0.75, borderRadius: 990, px: 1.5, py: 0.5, textTransform: "none", color: "text.primary", bgcolor: "action.hover" }}
+                >
+                    <Rating value={roundToHalf(rating.average)} precision={0.5} readOnly size="small" />
+                    <Typography component="span" fontWeight={700} fontSize={14}>
+                        {rating.average.toFixed(1)}
+                    </Typography>
+                    <Typography component="span" color="text.secondary" fontSize={13}>
+                        ({rating.count})
+                    </Typography>
+                </Button>
+            )}
+            {reviewed ? (
+                <Stack direction="row" spacing={0.5} alignItems="center" sx={{ color: "success.main", px: 1 }}>
+                    <CheckCircleRounded fontSize="small" />
+                    <Typography fontSize={13} fontWeight={600}>
+                        {t.reviewed}
+                    </Typography>
+                </Stack>
+            ) : (
+                <Button
+                    variant="contained"
+                    onClick={onRate}
+                    startIcon={<StarRounded />}
+                    sx={{
+                        borderRadius: 990,
+                        px: 2.25,
+                        py: 0.6,
+                        fontWeight: 700,
+                        textTransform: "none",
+                        color: "#fff",
+                        boxShadow: 3,
+                        "& .MuiButton-startIcon": { color: "#FFC107" },
+                        "@keyframes rate-pulse": {
+                            "0%": { boxShadow: "0 0 0 0 rgba(255, 193, 7, 0.55)" },
+                            "70%": { boxShadow: "0 0 0 10px rgba(255, 193, 7, 0)" },
+                            "100%": { boxShadow: "0 0 0 0 rgba(255, 193, 7, 0)" },
+                        },
+                        animation: "rate-pulse 2s ease-out 1s 3",
+                        "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+                    }}
+                >
+                    {hasReviews ? t.rateUs : t.rateFirst}
+                </Button>
+            )}
+        </Stack>
     );
 }
 
-/** Reviews summary, the "rate your experience" form and the list. Renders nothing when the client closed reviews. */
+/**
+ * Reviews summary and list. The form lives in ReviewDialog; this section only opens it.
+ * Reports what it loaded through onLoad (null when the client closed reviews) and renders nothing then.
+ */
 export default function ReviewsSection({
     slug,
     language,
-    onSummaryChange,
+    summary,
+    reviewed,
+    ownReview,
+    onLoad,
+    onRate,
 }: {
     slug: string;
     language: "ar" | "en";
-    onSummaryChange?: (summary: ReviewSummary) => void;
+    summary: ReviewSummary | null;
+    reviewed: boolean;
+    /** A review this visitor just sent, shown first without refetching. */
+    ownReview: ReviewItem | null;
+    onLoad: (summary: ReviewSummary | null) => void;
+    onRate: () => void;
 }) {
     const t = TEXT[language];
     const [state, setState] = useState<"loading" | "closed" | "open">("loading");
-    const [summary, setSummary] = useState<ReviewSummary>({ average: 0, count: 0, distribution: [0, 0, 0, 0, 0] });
-    const [items, setItems] = useState<ReviewItem[]>([]);
+    const [loaded, setLoaded] = useState<ReviewItem[]>([]);
     const [visible, setVisible] = useState(PAGE_SIZE);
-    const [done, setDone] = useState<"thanks" | "already" | null>(null);
-
-    const [rating, setRating] = useState<number | null>(null);
-    const [name, setName] = useState("");
-    const [comment, setComment] = useState("");
-    const [submitting, setSubmitting] = useState(false);
-    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         let cancelled = false;
-        if (hasReviewed(slug)) setDone("already");
-
         fetch(`/api/reviews/${encodeURIComponent(slug)}`)
             .then((res) => (res.ok ? res.json() : null))
             .then((data) => {
                 if (cancelled) return;
-                if (!data || data.enabled === false) return setState("closed");
-                const next = { average: data.average ?? 0, count: data.count ?? 0, distribution: data.distribution ?? [0, 0, 0, 0, 0] };
-                setSummary(next);
-                setItems(Array.isArray(data.items) ? data.items : []);
+                if (!data || data.enabled === false) {
+                    setState("closed");
+                    return onLoad(null);
+                }
+                setLoaded(Array.isArray(data.items) ? data.items : []);
                 setState("open");
-                onSummaryChange?.(next);
+                onLoad({ average: data.average ?? 0, count: data.count ?? 0, distribution: data.distribution ?? [0, 0, 0, 0, 0] });
             })
-            .catch(() => !cancelled && setState("closed"));
+            .catch(() => {
+                if (cancelled) return;
+                setState("closed");
+                onLoad(null);
+            });
 
         return () => {
             cancelled = true;
         };
-        // onSummaryChange is a state setter from the parent; refetching on identity change would loop.
+        // onLoad is a stable setter-style callback from the parent; refetching on identity change would loop.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [slug]);
 
-    if (state !== "open") return null;
+    if (state !== "open" || !summary) return null;
 
-    const submit = async (event: React.FormEvent) => {
-        event.preventDefault();
-        if (submitting) return;
-        if (!rating) return setError(t.ratingRequired);
-        if (name.trim().length < 2) return setError(t.nameRequired);
-
-        setError(null);
-        setSubmitting(true);
-        try {
-            const res = await fetch(`/api/reviews/${encodeURIComponent(slug)}`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: name.trim(), rating, comment: comment.trim() || undefined }),
-            });
-
-            if (res.status === 409) {
-                markReviewed(slug);
-                return setDone("already");
-            }
-            if (res.status === 403) return setState("closed");
-            if (res.status === 429) return setError(t.tooMany);
-            if (!res.ok) return setError(t.failed);
-
-            const { review } = (await res.json()) as { review: ReviewItem };
-            const distribution = [...summary.distribution];
-            distribution[review.rating - 1] = (distribution[review.rating - 1] ?? 0) + 1;
-            const count = summary.count + 1;
-            const next = { count, distribution, average: (summary.average * summary.count + review.rating) / count };
-
-            setSummary(next);
-            setItems((current) => [review, ...current]);
-            onSummaryChange?.(next);
-            markReviewed(slug);
-            setDone("thanks");
-        } catch {
-            setError(t.failed);
-        } finally {
-            setSubmitting(false);
-        }
-    };
+    const items = ownReview ? [ownReview, ...loaded.filter((r) => r.id !== ownReview.id)] : loaded;
 
     return (
         <Container id={REVIEWS_ANCHOR} sx={{ scrollMarginTop: 16 }}>
@@ -251,62 +254,23 @@ export default function ReviewsSection({
                         </Stack>
                     )}
 
-                    {done ? (
+                    {reviewed ? (
                         <Alert icon={<CheckCircleOutline />} severity="success">
-                            {done === "thanks" ? t.thanks : t.already}
+                            {t.already}
                         </Alert>
                     ) : (
-                        <Box component="form" noValidate onSubmit={submit}>
-                            <Stack spacing={2}>
-                                <Typography fontWeight={700}>{t.formTitle}</Typography>
-                                <Box>
-                                    <Typography variant="body2" color="text.secondary" mb={0.5} id="review-rating-label">
-                                        {t.yourRating}
-                                    </Typography>
-                                    <Rating
-                                        name="review-rating"
-                                        size="large"
-                                        value={rating}
-                                        onChange={(_, value) => setRating(value)}
-                                        getLabelText={t.star}
-                                        icon={<StarRounded fontSize="inherit" />}
-                                        emptyIcon={<StarRounded fontSize="inherit" style={{ opacity: 0.35 }} />}
-                                    />
-                                </Box>
-                                <TextField
-                                    label={t.name}
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    required
-                                    fullWidth
-                                    slotProps={{ htmlInput: { maxLength: NAME_MAX } }}
-                                />
-                                <TextField
-                                    label={t.comment}
-                                    value={comment}
-                                    onChange={(e) => setComment(e.target.value)}
-                                    multiline
-                                    minRows={3}
-                                    fullWidth
-                                    helperText={`${comment.length}/${COMMENT_MAX}`}
-                                    slotProps={{ htmlInput: { maxLength: COMMENT_MAX } }}
-                                />
-                                {error && <Alert severity="error">{error}</Alert>}
-                                <Button
-                                    type="submit"
-                                    variant="contained"
-                                    size="large"
-                                    disabled={submitting}
-                                    startIcon={submitting ? <CircularProgress size={18} /> : null}
-                                    sx={{ borderRadius: 990, fontWeight: 700, textTransform: "none", color: "#fff" }}
-                                >
-                                    {t.submit}
-                                </Button>
-                            </Stack>
-                        </Box>
+                        <Button
+                            variant="contained"
+                            size="large"
+                            onClick={onRate}
+                            startIcon={<StarRounded sx={{ color: "#FFC107" }} />}
+                            sx={{ borderRadius: 990, fontWeight: 700, textTransform: "none", color: "#fff" }}
+                        >
+                            {summary.count === 0 ? t.rateFirst : t.rateCta}
+                        </Button>
                     )}
 
-                    {summary.count === 0 ? (
+                    {items.length === 0 ? (
                         <Typography color="text.secondary" textAlign="center" py={1}>
                             {t.empty}
                         </Typography>

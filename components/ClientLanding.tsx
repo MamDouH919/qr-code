@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import { CacheProvider } from "@emotion/react";
 import { CssBaseline, Stack, ThemeProvider } from "@mui/material";
 
@@ -29,7 +29,8 @@ import {
     ProfileName,
     Spacer,
 } from "@/components/PageStyles";
-import ReviewsSection, { RatingBadge, type ReviewSummary } from "@/components/ReviewsSection";
+import ReviewsSection, { hasReviewed, RatingHeader, type ReviewItem, type ReviewSummary } from "@/components/ReviewsSection";
+import ReviewDialog, { type ReviewResult } from "@/components/ReviewDialog";
 import DrDaliaForm from "./DrDaliaForm";
 import ArabClinicReviewDialog from "./ArabClinicReviewDialog";
 
@@ -58,15 +59,42 @@ export default function ClientLanding({ data, slug }: { data: BackendClient; slu
     const [language, setLanguage] = useState<Lang>(startLanguage);
     // Reviews are open unless the dashboard switched them off; a missing flag means open.
     const reviewsEnabled = data.reviewsEnabled !== false;
-    const [rating, setRating] = useState<ReviewSummary | null>(reviewsEnabled ? (data.rating ?? null) : null);
+    const [reviewsOpen, setReviewsOpen] = useState(reviewsEnabled);
+    const [rating, setRating] = useState<ReviewSummary | null>(
+        reviewsEnabled ? { average: 0, count: 0, distribution: [0, 0, 0, 0, 0], ...data.rating } : null,
+    );
+    const [reviewed, setReviewed] = useState(false);
+    const [reviewDialog, setReviewDialog] = useState(false);
+    const [ownReview, setOwnReview] = useState<ReviewItem | null>(null);
+
+    const onReviewsLoad = useCallback((summary: ReviewSummary | null) => {
+        setReviewsOpen(!!summary);
+        if (summary) setRating(summary);
+    }, []);
+
+    const onReviewResult = useCallback((result: ReviewResult) => {
+        if (result.status === "closed") return setReviewsOpen(false);
+        setReviewed(true);
+        if (result.status !== "created") return;
+        const { review } = result;
+        setOwnReview(review);
+        setRating((current) => {
+            const base = current ?? { average: 0, count: 0, distribution: [0, 0, 0, 0, 0] };
+            const distribution = [...base.distribution];
+            distribution[review.rating - 1] = (distribution[review.rating - 1] ?? 0) + 1;
+            const count = base.count + 1;
+            return { count, distribution, average: (base.average * base.count + review.rating) / count };
+        });
+    }, []);
 
     const dir = language === "ar" ? "rtl" : "ltr";
     const cache = useMemo(() => createEmotionCache(dir === "rtl"), [dir]);
 
     useLayoutEffect(() => {
         document.documentElement.setAttribute("dir", dir);
+        setReviewed(hasReviewed(slug));
         setReady(true);
-    }, [dir]);
+    }, [dir, slug]);
 
     const theme = useMemo(
         () => getTheme({ primaryColor: data.color, secondaryColor: data.secondColor || "#000", dir }),
@@ -102,7 +130,9 @@ export default function ClientLanding({ data, slug }: { data: BackendClient; slu
                     <Spacer />
 
                     <ProfileName>{data.name}</ProfileName>
-                    {reviewsEnabled && rating && rating.count > 0 && <RatingBadge rating={rating} />}
+                    {reviewsEnabled && reviewsOpen && (
+                        <RatingHeader rating={rating} reviewed={reviewed} language={language} onRate={() => setReviewDialog(true)} />
+                    )}
 
                     <Stack spacing={4} mt={4}>
                         {phoneNumbers.length > 0 && (
@@ -142,13 +172,33 @@ export default function ClientLanding({ data, slug }: { data: BackendClient; slu
 
                         {data.branches.length > 0 && <BranchLocations branches={data.branches} splitCode={data.countryCode} />}
 
-                        {reviewsEnabled && <ReviewsSection slug={slug} language={language} onSummaryChange={setRating} />}
+                        {reviewsEnabled && (
+                            <ReviewsSection
+                                slug={slug}
+                                language={language}
+                                summary={rating}
+                                reviewed={reviewed}
+                                ownReview={ownReview}
+                                onLoad={onReviewsLoad}
+                                onRate={() => setReviewDialog(true)}
+                            />
+                        )}
 
                         <PromoBanner slug={slug} />
 
                         <Footer slug={slug} />
                     </Stack>
                 </Stack>
+
+                {reviewsEnabled && (
+                    <ReviewDialog
+                        open={reviewDialog}
+                        onClose={() => setReviewDialog(false)}
+                        slug={slug}
+                        language={language}
+                        onResult={onReviewResult}
+                    />
+                )}
             </ThemeProvider>
         </CacheProvider>
     );
