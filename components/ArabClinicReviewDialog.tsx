@@ -11,6 +11,7 @@ import {
     Dialog,
     DialogContent,
     DialogTitle,
+    FormHelperText,
     IconButton,
     Rating,
     Stack,
@@ -20,39 +21,45 @@ import {
 import { CheckCircleOutline, Close, StarRounded } from "@mui/icons-material";
 import { Controller, useForm } from "react-hook-form";
 
-type ReviewValues = { name: string; job: string; content: string; rate: number };
+type ReviewValues = { name: string; content: string; rate: number | null };
 
 const STORAGE_KEY = "testimonialPrompt";
 const REMIND_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 
 const TEXT = {
     ar: {
-        title: "شارك تجربتك",
-        intro: "يسعدنا رأيك! شاركنا تجربتك مع أراب كلينك وساعد غيرك في اتخاذ القرار الصحيح — لن يستغرق الأمر سوى دقيقة.",
+        title: "قيّم تجربتك معنا",
+        intro: "رأيك يهمنا! اختار عدد النجوم اللي يعبّر عن رضاك عن زيارتك لأراب كلينك، ولو حابب اكتب لنا كلمتين. مش هياخد منك أكتر من دقيقة.",
         name: "الاسم",
-        job: "الوظيفة",
-        rate: "التقييم",
-        content: "المحتوى",
-        save: "حفظ",
+        rateQuestion: "إيه مدى رضاك عن زيارتك لنا؟",
+        rateHint: "اضغط على النجوم: نجمة واحدة = غير راضٍ تماماً، و5 نجوم = راضٍ جداً.",
+        rateLabels: ["سيئ", "مقبول", "جيد", "جيد جداً", "ممتاز"],
+        chooseRate: "من فضلك اختار عدد النجوم",
+        comment: "تعليقك (اختياري)",
+        commentPlaceholder: "احكي لنا عن تجربتك: الاستقبال، الطبيب، الخدمة...",
+        send: "إرسال التقييم",
         close: "إغلاق",
         required: "هذا الحقل مطلوب",
-        failed: "تعذر إرسال رأيك، برجاء المحاولة مرة أخرى.",
+        failed: "تعذر إرسال تقييمك، برجاء المحاولة مرة أخرى.",
         thanks: "شكراً على ملاحظاتك!",
-        thanksText: "تم إرسال رأيك وهو قيد المراجعة.",
+        thanksText: "تم إرسال تقييمك وهيظهر على الموقع بعد المراجعة.",
     },
     en: {
-        title: "Share Your Experience",
-        intro: "We would love to hear from you! Share your experience with Arab Clinic and help others make the right choice — it only takes a minute.",
+        title: "Rate Your Experience",
+        intro: "Your opinion matters! Pick the number of stars that shows how satisfied you were with your visit to Arab Clinic, and add a few words if you like. It only takes a minute.",
         name: "Name",
-        job: "Job",
-        rate: "Rate",
-        content: "Content",
-        save: "Save",
+        rateQuestion: "How satisfied were you with your visit?",
+        rateHint: "Tap the stars: 1 star = very unsatisfied, 5 stars = very satisfied.",
+        rateLabels: ["Poor", "Fair", "Good", "Very good", "Excellent"],
+        chooseRate: "Please choose a number of stars",
+        comment: "Your comment (optional)",
+        commentPlaceholder: "Tell us about your experience: reception, doctor, service...",
+        send: "Send review",
         close: "Close",
         required: "This field is required",
         failed: "We couldn't send your review. Please try again.",
         thanks: "Thank you for your feedback!",
-        thanksText: "Your testimonial has been submitted and is pending review.",
+        thanksText: "Your review has been sent and will appear on the website after review.",
     },
 };
 
@@ -98,9 +105,10 @@ export default function ArabClinicReviewDialog({ language }: { language: "ar" | 
     const [open, setOpen] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [failed, setFailed] = useState(false);
+    const [hoverRate, setHoverRate] = useState(-1);
 
     const { control, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ReviewValues>({
-        defaultValues: { name: "", job: "", content: "", rate: 5 },
+        defaultValues: { name: "", content: "", rate: null },
     });
 
     useEffect(() => {
@@ -216,51 +224,50 @@ export default function ArabClinicReviewDialog({ language }: { language: "ar" | 
                                     />
 
                                     <Controller
-                                        name="job"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <TextField
-                                                {...field}
-                                                label={t.job}
-                                                fullWidth
-                                                sx={fieldSx}
-                                                slotProps={{ htmlInput: { maxLength: 100 } }}
-                                            />
-                                        )}
-                                    />
-
-                                    <Controller
                                         name="rate"
                                         control={control}
-                                        render={({ field }) => (
-                                            <Box>
-                                                <Typography variant="body2" fontWeight={600} mb={0.5}>
-                                                    {t.rate}
-                                                </Typography>
-                                                <Rating
-                                                    name="rate"
-                                                    value={field.value}
-                                                    onChange={(_, value) => field.onChange(value ?? 5)}
-                                                    size="large"
-                                                />
-                                            </Box>
-                                        )}
+                                        rules={{ required: t.chooseRate }}
+                                        render={({ field }) => {
+                                            const shown = hoverRate !== -1 ? hoverRate : field.value;
+                                            return (
+                                                <Box>
+                                                    <Typography variant="body1" fontWeight={600}>
+                                                        {t.rateQuestion} *
+                                                    </Typography>
+                                                    <Typography variant="body2" color="text.secondary" mb={1}>
+                                                        {t.rateHint}
+                                                    </Typography>
+                                                    <Stack direction="row" alignItems="center" flexWrap="wrap" gap={1.5}>
+                                                        <Rating
+                                                            name="rate"
+                                                            value={field.value}
+                                                            onChange={(_, value) => field.onChange(value)}
+                                                            onChangeActive={(_, value) => setHoverRate(value)}
+                                                            size="large"
+                                                        />
+                                                        {shown ? (
+                                                            <Typography variant="body2" fontWeight={600} color="text.secondary">
+                                                                {t.rateLabels[shown - 1]}
+                                                            </Typography>
+                                                        ) : null}
+                                                    </Stack>
+                                                    {errors.rate && <FormHelperText error>{errors.rate.message}</FormHelperText>}
+                                                </Box>
+                                            );
+                                        }}
                                     />
 
                                     <Controller
                                         name="content"
                                         control={control}
-                                        rules={{ validate: requiredText }}
                                         render={({ field }) => (
                                             <TextField
                                                 {...field}
-                                                label={t.content}
+                                                label={t.comment}
+                                                placeholder={t.commentPlaceholder}
                                                 fullWidth
-                                                required
                                                 multiline
                                                 rows={4}
-                                                error={!!errors.content}
-                                                helperText={errors.content?.message}
                                                 sx={fieldSx}
                                                 slotProps={{ htmlInput: { maxLength: 2000 } }}
                                             />
@@ -278,7 +285,7 @@ export default function ArabClinicReviewDialog({ language }: { language: "ar" | 
                                         startIcon={isSubmitting ? <CircularProgress size={18} /> : null}
                                         sx={{ borderRadius: "24px" }}
                                     >
-                                        {t.save}
+                                        {t.send}
                                     </Button>
                                 </Stack>
                             </Box>

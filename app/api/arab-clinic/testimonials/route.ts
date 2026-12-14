@@ -23,18 +23,16 @@ export async function POST(request: NextRequest) {
 
     const lang = body.lang === "en" ? "en" : "ar";
     const name = text(body.name, 100);
-    const job = text(body.job, 100);
     const content = text(body.content, 2000);
     const rate = Number(body.rate);
 
-    if (!name || !content || !Number.isInteger(rate) || rate < 1 || rate > 5) {
+    if (!name || !Number.isInteger(rate) || rate < 1 || rate > 5) {
         return NextResponse.json({ error: "invalid review" }, { status: 400 });
     }
 
     const form = new FormData();
     form.append(`name[${lang}]`, name);
-    if (job) form.append(`job[${lang}]`, job);
-    form.append(`content[${lang}]`, content);
+    if (content) form.append(`content[${lang}]`, content);
     form.append("rate", String(rate));
 
     try {
