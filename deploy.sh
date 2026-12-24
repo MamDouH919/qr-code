@@ -5,7 +5,7 @@ set -euo pipefail
 
 SERVER="root@187.126.16.192"
 APP_DIR="/var/www/qr-code"
-PM2_ID="15"
+PM2_APP="qr-code" # by name: pm2 ids change when apps are re-added
 BRANCH="main"
 
 # Refuse to deploy commits that are not on GitHub yet.
@@ -17,9 +17,9 @@ fi
 
 echo "Deploying $(git log --oneline -1) to $SERVER:$APP_DIR"
 
-ssh "$SERVER" bash -s -- "$APP_DIR" "$PM2_ID" "$BRANCH" <<'REMOTE'
+ssh "$SERVER" bash -s -- "$APP_DIR" "$PM2_APP" "$BRANCH" <<'REMOTE'
 set -euo pipefail
-APP_DIR="$1"; PM2_ID="$2"; BRANCH="$3"
+APP_DIR="$1"; PM2_APP="$2"; BRANCH="$3"
 cd "$APP_DIR"
 
 BEFORE=$(git rev-parse HEAD)
@@ -40,8 +40,8 @@ if [ "$BEFORE" != "$AFTER" ] && git diff --name-only "$BEFORE" "$AFTER" | grep -
 fi
 
 npm run build
-pm2 restart "$PM2_ID" --update-env
+pm2 restart "$PM2_APP" --update-env
 pm2 save >/dev/null
-pm2 describe "$PM2_ID" | grep -E 'status|uptime|restarts' || true
+pm2 describe "$PM2_APP" | grep -E 'status|uptime|restarts' || true
 echo "Done: $(git log --oneline -1)"
 REMOTE
