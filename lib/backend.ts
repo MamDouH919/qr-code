@@ -79,7 +79,7 @@ export async function fetchClientPage(slug: string): Promise<BackendClient | nul
     return res.json();
 }
 
-export type BackendClientSummary = { id: string; name: string; src: string };
+export type BackendClientSummary = { id: string; name: string; src: string; category?: string };
 
 /** Active clients (name and logo) for the customers strip. Returns null when the backend is unavailable. */
 export async function fetchClientList(): Promise<BackendClientSummary[] | null> {

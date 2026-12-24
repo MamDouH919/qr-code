@@ -38,7 +38,11 @@ function toRow(client: BackendClientStats): CustomerRow {
  * Pages that are not dashboard clients but still count visits (in the local file).
  * They are listed next to the clients so their numbers show up here too.
  */
-const LOCAL_PAGES: { id: string; name: string }[] = [{ id: "get-qr", name: "Signup form (/get-qr)" }];
+const LOCAL_PAGES: { id: string; name: string }[] = [
+    { id: "get-qr", name: "Signup form (/get-qr)" },
+    { id: "qr-restaurants", name: "Restaurants page (/qr-restaurants)" },
+    { id: "qr-clinics", name: "Clinics page (/qr-clinics)" },
+];
 
 async function localRows(day: string): Promise<CustomerRow[]> {
     const store = await readAllVisits();

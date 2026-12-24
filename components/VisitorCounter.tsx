@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
+import { INDUSTRY_SLUGS } from "@/lib/industries";
 import { resolveSlug } from "@/lib/visitors";
 
 /**
@@ -52,6 +53,9 @@ function countVisit(slug: string): Promise<number | null> {
     return request;
 }
 
+/** Marketing pages: visits are counted for the dashboard, but the number is not shown to visitors. */
+const UNBADGED = new Set(INDUSTRY_SLUGS.map((slug) => `/${slug}`));
+
 /**
  * Records the visit and shows the running visitor count.
  *
@@ -81,7 +85,7 @@ const VisitorCounter = () => {
         };
     }, [pathname]);
 
-    if (count === null) return null;
+    if (count === null || UNBADGED.has(pathname ?? "")) return null;
 
     return (
         <>
