@@ -154,7 +154,7 @@ export default function ClientLanding({ data, slug }: { data: BackendClient; slu
 
                         {payments.length > 0 && <PaymentMethods methods={payments} language={language} />}
 
-                        <SocialMediaLinks links={data.socials} />
+                        {data.socials.length > 0 && <SocialMediaLinks links={data.socials} />}
 
                         {hasApps && <Apps ios={data.apps.ios ?? ""} android={data.apps.android ?? ""} />}
 
