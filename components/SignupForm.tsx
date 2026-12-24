@@ -19,42 +19,9 @@ import {
 import { ArrowBack, ArrowForward, CheckCircle, QrCode2, WhatsApp } from "@mui/icons-material";
 
 import createEmotionCache from "@/lib/create-emotion-cache";
+import { PLANS, type Lang, type PlanId } from "@/lib/plans";
+import { SALES_WHATSAPP } from "@/lib/site";
 import getTheme from "@/lib/theme";
-
-type Lang = "ar" | "en";
-type PlanId = "basic" | "professional" | "enterprise";
-
-/** Same plans and prices as the pricing section on the home page. */
-const PLANS: Record<PlanId, { name: string; egp: number; usd: number; featured?: boolean; features: Record<Lang, string[]> }> = {
-    basic: {
-        name: "Basic",
-        egp: 800,
-        usd: 20,
-        features: {
-            ar: ["سوشيال ميديا وأرقام وعناوين", "ألوان وعنوان ووصف خاص", "لوجو وأيقونة خاصة", "لغتين"],
-            en: ["Social media, phones & locations", "Custom color, title & description", "Custom logo & favicon", "Two languages"],
-        },
-    },
-    professional: {
-        name: "Professional",
-        egp: 1000,
-        usd: 25,
-        featured: true,
-        features: {
-            ar: ["كل مميزات Basic", "١٠ صور مخصصة", "قسم مخصص عند الحاجة"],
-            en: ["Everything in Basic", "10 custom images", "Custom section if needed"],
-        },
-    },
-    enterprise: {
-        name: "Enterprise",
-        egp: 1800,
-        usd: 40,
-        features: {
-            ar: ["كل مميزات Professional", "٢٠ صورة مخصصة", "تصميم مخصص عند الحاجة"],
-            en: ["Everything in Professional", "20 custom images", "Custom style if needed"],
-        },
-    },
-};
 
 const t = {
     ar: {
@@ -133,9 +100,6 @@ const t = {
     },
 };
 
-/** The sales WhatsApp number used on the home page. */
-const WHATSAPP = "201552455177";
-
 /** The browser can only read NEXT_PUBLIC_ variables, so this mirrors QR_API_URL. */
 const API_URL = (process.env.NEXT_PUBLIC_QR_API_URL ?? "").replace(/\/$/, "");
 
@@ -144,10 +108,10 @@ type Values = typeof EMPTY;
 
 const PHONE = /^\+?[0-9\s-]{8,20}$/;
 
-export default function SignupForm({ initialLanguage, reference }: { initialLanguage: Lang; reference: string }) {
+export default function SignupForm({ initialLanguage, reference, initialPlan = "professional" }: { initialLanguage: Lang; reference: string; initialPlan?: PlanId }) {
     const [language, setLanguage] = useState<Lang>(initialLanguage);
     const [step, setStep] = useState<1 | 2>(1);
-    const [plan, setPlan] = useState<PlanId>("professional");
+    const [plan, setPlan] = useState<PlanId>(initialPlan);
     const [values, setValues] = useState(EMPTY);
     const [touched, setTouched] = useState<Partial<Record<keyof Values, boolean>>>({});
     const [country, setCountry] = useState("EG");
@@ -262,7 +226,7 @@ export default function SignupForm({ initialLanguage, reference }: { initialLang
                                         component="a"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text.whatsappMessage(sent.plan, sent.business))}`}
+                                        href={`https://wa.me/${SALES_WHATSAPP}?text=${encodeURIComponent(text.whatsappMessage(sent.plan, sent.business))}`}
                                     >
                                         {text.whatsapp}
                                     </Button>

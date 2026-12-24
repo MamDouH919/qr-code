@@ -14,10 +14,12 @@ import createEmotionCache from "./create-emotion-cache";
  * hydration reports a mismatch and throws the whole tree away. Setting
  * `cache.compat` stops the inline tags; the collected rules are flushed into
  * the document head instead, which both sides agree on.
+ *
+ * `rtl` is read once; give the registry a new key to switch direction.
  */
-const EmotionRegistry = ({ children }: { children: React.ReactNode }) => {
+const EmotionRegistry = ({ children, rtl = false }: { children: React.ReactNode; rtl?: boolean }) => {
     const [registry] = useState(() => {
-        const cache = createEmotionCache(false);
+        const cache = createEmotionCache(rtl);
         cache.compat = true;
 
         let names: string[] = [];

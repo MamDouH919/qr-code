@@ -2,7 +2,6 @@ import type React from "react"
 import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { Suspense } from "react"
-import Script from "next/script"
 import "./globals.css"
 import { Cairo } from "next/font/google"
 import "swiper/css";
@@ -16,6 +15,7 @@ import DrCoffeeLayout from "@/domains/DrCoffee"
 import { DrCoffeeMetaData } from "./ــ(clients)/dr-coffee/layout"
 import { OSAMetaData } from "./ــ(clients)/osa/layout"
 import OSALayout from "@/domains/OSA"
+import { SITE_URL } from "@/lib/site"
 
 const cairo = Cairo({
   weight: ["600", "700", "800"],
@@ -23,7 +23,6 @@ const cairo = Cairo({
   display: 'swap'
 });
 
-const siteUrl = 'https://qr-test.mountain-egy.site/'; // Update with your actual domain
 const siteName = 'QR Code Generator';
 const siteTitle = 'Custom QR | Digital Business Cards';
 const siteDescription = 'Generate custom QR codes linked to personalized client pages. Perfect for businesses, restaurants, and individuals. Create digital business cards with QR codes instantly.';
@@ -36,17 +35,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
   // ❌ No metadata for other domains
   if (domain === "qr.arabclinic.net") {
-    return ArabClinicMetaData;
+    return { ...ArabClinicMetaData, alternates: { canonical: `https://${domain}` } };
   }
   if (domain === "dr-coffee.softwave.site") {
-    return DrCoffeeMetaData;
+    return { ...DrCoffeeMetaData, alternates: { canonical: `https://${domain}` } };
   }
   if (domain === "qr.osaoptics.com") {
-    return OSAMetaData;
+    return { ...OSAMetaData, alternates: { canonical: `https://${domain}` } };
   }
 
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(SITE_URL),
     title: siteTitle,
     description: siteDescription,
     keywords: siteKeywords,
@@ -65,16 +64,9 @@ export async function generateMetadata(): Promise<Metadata> {
         'max-snippet': -1,
       },
     },
-    alternates: {
-      canonical: siteUrl,
-      languages: {
-        'en': siteUrl,
-        'x-default': siteUrl,
-      },
-    },
+    // No canonical here: every page inherits this object, so each page sets its own.
     openGraph: {
       type: 'website',
-      url: siteUrl,
       title: siteTitle,
       description: siteDescription,
       siteName: siteName,
@@ -118,113 +110,6 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-// JSON-LD Structured Data
-const jsonLd = {
-  organization: {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    '@id': `${siteUrl}/#organization`,
-    name: siteName,
-    description: siteDescription,
-    url: siteUrl,
-    logo: {
-      '@type': 'ImageObject',
-      url: `${siteUrl}/mountain/logo.webp`,
-    },
-    contactPoint: {
-      '@type': 'ContactPoint',
-      contactType: 'customer support',
-      email: 'support@yoursite.com', // Update with your email
-    },
-    sameAs: [
-      "https://www.facebook.com/@m.mountain.agency/",
-      "https://www.instagram.com/mm_adv_agency",
-    ],
-  },
-  website: {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    '@id': `${siteUrl}/#website`,
-    url: siteUrl,
-    name: siteName,
-    description: siteDescription,
-    publisher: {
-      '@id': `${siteUrl}/#organization`,
-    },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${siteUrl}/search?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
-  },
-  webApplication: {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: siteName,
-    description: siteDescription,
-    url: siteUrl,
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'All',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-    featureList: [
-      'Custom QR Code Generation',
-      'Digital Business Cards',
-      'Personalized Client Pages',
-      'Restaurant Menu QR Codes',
-      'Business Contact QR Codes',
-    ],
-  },
-  breadcrumb: {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: siteUrl,
-      },
-    ],
-  },
-  faq: {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'How do I create a custom QR code?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Simply enter your information, customize the design, and generate your QR code instantly. You can link it to your digital business card or client page.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Are the QR codes free to generate?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes, you can generate custom QR codes for free with our tool.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Can I use QR codes for my restaurant menu?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Absolutely! Our QR code generator is perfect for restaurant menus, allowing customers to scan and view your menu digitally.',
-        },
-      },
-    ],
-  },
-};
-
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -254,52 +139,6 @@ export default async function RootLayout({
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="format-detection" content="telephone=no" />
         <meta name="mobile-web-app-capable" content="yes" />
-
-        {/* Structured Data Scripts */}
-        <Script
-          id="organization-ld"
-          type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd.organization),
-          }}
-        />
-
-        <Script
-          id="website-ld"
-          type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd.website),
-          }}
-        />
-
-        <Script
-          id="web-application-ld"
-          type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd.webApplication),
-          }}
-        />
-
-        <Script
-          id="breadcrumb-ld"
-          type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd.breadcrumb),
-          }}
-        />
-
-        <Script
-          id="faq-ld"
-          type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd.faq),
-          }}
-        />
       </head>
       <body className={cairo.className}>
         <Suspense fallback={null}>

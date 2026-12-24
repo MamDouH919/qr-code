@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import { Box, Button, Container, Typography, styled } from '@mui/material';
-import { ArrowForward } from '@mui/icons-material';
+import { ArrowBack, ArrowForward } from '@mui/icons-material';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import { ourClients, type Client } from '@/lib/clients';
+import type { Lang } from '@/lib/plans';
 
 // Styled Components
 const ScrollContainer = styled(Box)(({ theme }) => ({
@@ -82,7 +83,21 @@ const ImageCard = styled(Box)(({ theme }) => ({
 
 export { ourClients };
 
-const CustomerImagesSection = () => {
+const translations = {
+    ar: {
+        title: 'أنشطة بتستخدم صفحاتنا',
+        subtitle: 'دوس على أي نشاط وشوف صفحته زي ما عملاؤه بيشوفوها',
+        all: 'كل العملاء',
+    },
+    en: {
+        title: 'Businesses using our pages',
+        subtitle: 'Open any of them to see the page their customers see',
+        all: 'View all customers',
+    },
+};
+
+const CustomerImagesSection = ({ language = 'en' }: { language?: Lang }) => {
+    const t = translations[language];
     // The backend is the source of truth; the static list shows until it answers and covers it being down or empty.
     const [clients, setClients] = useState<Client[]>(ourClients);
 
@@ -110,7 +125,7 @@ const CustomerImagesSection = () => {
                             fontSize: { xs: '1.75rem', sm: '2.5rem', md: '3rem' }
                         }}
                     >
-                        Trusted by Businesses Worldwide
+                        {t.title}
                     </Typography>
                     <Typography
                         variant="h6"
@@ -119,22 +134,24 @@ const CustomerImagesSection = () => {
                             fontSize: { xs: '1rem', sm: '1.15rem', md: '1.25rem' }
                         }}
                     >
-                        See how our customers are using QR codes to transform their business
+                        {t.subtitle}
                     </Typography>
 
                     <Button
                         component={Link}
                         href="/customers"
                         variant="outlined"
-                        endIcon={<ArrowForward />}
+                        color="inherit"
+                        endIcon={language === 'ar' ? <ArrowBack /> : <ArrowForward />}
                         sx={{ mt: 3 }}
                     >
-                        View all customers
+                        {t.all}
                     </Button>
                 </Box>
             </Container>
 
-            <ScrollContainer>
+            {/* The strip scrolls by physical left/right, whatever the page direction. */}
+            <ScrollContainer dir="ltr">
                 <ScrollTrack>
                     {duplicatedImages.map((image, index) => (
                         <ImageCard key={`${image.id}-${index}`}>

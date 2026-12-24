@@ -27,15 +27,11 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: siteUrl,
-    languages: {
-      'en': siteUrl,
-      'x-default': siteUrl,
-    },
+    canonical: '/mountain',
   },
   openGraph: {
     type: 'website',
-    url: siteUrl,
+    url: '/mountain',
     title: siteTitle,
     description: siteDescription,
     siteName: siteName,
