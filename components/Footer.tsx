@@ -2,6 +2,8 @@ import { Box, Typography, Container, useTheme, Paper, Stack } from '@mui/materia
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { SITE_URL } from '@/lib/site';
+
 const translations = {
     ar: {
         copyright: 'حقوق النشر © {year} Mountain. كل الحقوق محفوظة.',
@@ -57,7 +59,7 @@ const Footer = ({ slug }: { slug: string }) => {
                                 >
                                     Mamdouh Mohammed
                                 </Typography>
-                                : <Link href={"https://mountain-egy.site"} target="_blank" rel="noopener noreferrer">
+                                : <Link href={SITE_URL} target="_blank" rel="noopener noreferrer">
                                     <Image
                                         src="/mountain/logo.webp"
                                         alt="Company Logo"
@@ -71,7 +73,7 @@ const Footer = ({ slug }: { slug: string }) => {
                         <Typography variant="body2" color="text.secondary" align="center">
                             {t.forQrPrice}: <Typography
                                 color='primary'
-                                component={Link} href={"https://qr.mountain-egy.site"} target="_blank" rel="noopener noreferrer">
+                                component={Link} href={SITE_URL} target="_blank" rel="noopener noreferrer">
                                 {t.homepage}
                             </Typography>
                         </Typography>
