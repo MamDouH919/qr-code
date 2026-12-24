@@ -5,6 +5,7 @@ export type Plan = {
     name: string;
     egp: number;
     usd: number;
+    /** Renewal prices are per year, on every plan. */
     renewalEgp: number;
     renewalUsd: number;
     /** Years covered before the renewal price applies. */

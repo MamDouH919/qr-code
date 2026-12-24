@@ -34,7 +34,7 @@ const t = {
         free3: "شهر مجاناً",
         then: "وبعدها",
         firstTerm: (years: number) => (years === 1 ? "لأول سنة" : "لأول سنتين"),
-        renewal: "التجديد:",
+        renewal: (price: string) => `التجديد: ${price} / سنة`,
         next: "التالي",
         back: "رجوع",
         change: "تغيير",
@@ -72,7 +72,7 @@ const t = {
         free3: "1 month free",
         then: "then",
         firstTerm: (years: number) => (years === 1 ? "for the first year" : `for the first ${years} years`),
-        renewal: "Renewal:",
+        renewal: (price: string) => `Renewal: ${price} / year`,
         next: "Next",
         back: "Back",
         change: "Change",
@@ -298,7 +298,7 @@ export default function SignupForm({ initialLanguage, reference, initialPlan = "
                                                                             · {text.then} {money(PLANS[id].egp, PLANS[id].usd)} {text.firstTerm(PLANS[id].years)}
                                                                         </Box>
                                                                         <Box component="span" sx={{ display: "block" }}>
-                                                                            {text.renewal} {money(PLANS[id].renewalEgp, PLANS[id].renewalUsd)}
+                                                                            {text.renewal(money(PLANS[id].renewalEgp, PLANS[id].renewalUsd))}
                                                                         </Box>
                                                                     </Typography>
                                                                     <Stack spacing={0.4} sx={{ mt: 1.25 }}>
