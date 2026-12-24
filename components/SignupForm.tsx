@@ -33,7 +33,8 @@ const t = {
         popular: "الأكثر طلباً",
         free3: "شهر مجاناً",
         then: "وبعدها",
-        perYear: "/ سنة",
+        firstTerm: (years: number) => (years === 1 ? "لأول سنة" : "لأول سنتين"),
+        renewal: "التجديد:",
         next: "التالي",
         back: "رجوع",
         change: "تغيير",
@@ -53,7 +54,7 @@ const t = {
         sending: "جاري الإرسال...",
         errorGeneric: "حصلت مشكلة وطلبك ماتبعتش. جرّب تاني بعد لحظات.",
         errorInvalid: "راجع البيانات وجرّب تاني.",
-        fine: "بعد الشهر المجاني تجدد بالسعر العادي لو حبيت تكمل، وإلا الصفحة تقف من غير أي رسوم.",
+        fine: "بعد الشهر المجاني تدفع سعر الباقة لو حبيت تكمل، وإلا الصفحة تقف من غير أي رسوم.",
         doneTitle: "وصلنا طلبك 🎉",
         doneText: "هنراجعه ونتواصل معاك على واتساب قريباً لتجهيز صفحتك.",
         whatsapp: "تواصل معانا على واتساب",
@@ -70,7 +71,8 @@ const t = {
         popular: "Most popular",
         free3: "1 month free",
         then: "then",
-        perYear: "/ year",
+        firstTerm: (years: number) => (years === 1 ? "for the first year" : `for the first ${years} years`),
+        renewal: "Renewal:",
         next: "Next",
         back: "Back",
         change: "Change",
@@ -90,7 +92,7 @@ const t = {
         sending: "Sending...",
         errorGeneric: "Something went wrong and your request was not sent. Please try again shortly.",
         errorInvalid: "Please check your details and try again.",
-        fine: "After the free month you renew at the regular price if you want to continue; otherwise the page stops, with no charge.",
+        fine: "After the free month you pay the plan price if you want to continue; otherwise the page stops, with no charge.",
         doneTitle: "We got your request 🎉",
         doneText: "We will review it and contact you on WhatsApp soon to set up your page.",
         whatsapp: "Chat with us on WhatsApp",
@@ -143,7 +145,8 @@ export default function SignupForm({ initialLanguage, reference, initialPlan = "
 
     if (!ready) return null;
 
-    const price = (id: PlanId) => (country === "EG" ? `${PLANS[id].egp} EGP` : `$${PLANS[id].usd}`);
+    const money = (egp: number, usd: number) =>
+        country !== "EG" ? `$${usd}` : language === "ar" ? `${egp} جنيه` : `${egp} EGP`;
     const set = (key: keyof Values) => (e: React.ChangeEvent<HTMLInputElement>) =>
         setValues((v) => ({ ...v, [key]: e.target.value }));
     const blur = (key: keyof Values) => () => setTouched((x) => ({ ...x, [key]: true }));
@@ -292,7 +295,10 @@ export default function SignupForm({ initialLanguage, reference, initialPlan = "
                                                                             {text.free3}
                                                                         </Box>{" "}
                                                                         <Box component="span" sx={{ color: "text.secondary" }}>
-                                                                            · {text.then} {price(id)} {text.perYear}
+                                                                            · {text.then} {money(PLANS[id].egp, PLANS[id].usd)} {text.firstTerm(PLANS[id].years)}
+                                                                        </Box>
+                                                                        <Box component="span" sx={{ display: "block" }}>
+                                                                            {text.renewal} {money(PLANS[id].renewalEgp, PLANS[id].renewalUsd)}
                                                                         </Box>
                                                                     </Typography>
                                                                     <Stack spacing={0.4} sx={{ mt: 1.25 }}>
