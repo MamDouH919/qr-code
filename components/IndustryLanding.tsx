@@ -11,7 +11,7 @@ const FEATURE_ICONS = [Collections, PhoneInTalk, Schedule, Star, Payments, BarCh
 
 type Example = { id: string; name: string; src: string };
 
-/** Landing page for one kind of business: /qr-restaurants, /qr-clinics. */
+/** Landing page for one kind of business: /qr-restaurants, /qr-shops… */
 export default function IndustryLanding({ slug, examples }: { slug: IndustrySlug; examples: Example[] }) {
     const t = INDUSTRIES[slug];
 
@@ -25,7 +25,7 @@ export default function IndustryLanding({ slug, examples }: { slug: IndustrySlug
                 accent={t.accent}
                 subtitle={t.subtitle}
                 points={["أول شهر مجاناً", "بدون بطاقة دفع", "إحنا اللي بنجهز الصفحة"]}
-                secondary={examples.length > 0 ? { href: "#examples", label: "شوف أمثلة حقيقية" } : { href: "#pricing", label: "شوف الأسعار" }}
+                secondary={examples.length > 0 ? { href: "#examples", label: examples.length > 1 ? "شوف أمثلة حقيقية" : "شوف مثال حقيقي" } : { href: "#pricing", label: "شوف الأسعار" }}
             />
 
             {examples.length > 0 && (

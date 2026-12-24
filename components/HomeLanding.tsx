@@ -77,8 +77,8 @@ const INDUSTRY_IMAGES = [
     "/modern-real-estate-office-with-qr-codes-for-proper.jpg",
 ];
 
-/** Industries with a page of their own, in the order of the cards. Those pages are Arabic only. */
-const INDUSTRY_PAGES: (IndustrySlug | null)[] = ["qr-restaurants", null, "qr-clinics", null];
+/** Each industry's own page, in the order of the cards. Those pages are Arabic only. */
+const INDUSTRY_PAGES: IndustrySlug[] = ["qr-restaurants", "qr-shops", "qr-clinics", "qr-real-estate"];
 
 /** The marketing home page. Arabic by default, English at /?lang=en. */
 export default function HomeLanding({ language }: { language: Lang }) {
@@ -114,7 +114,7 @@ export default function HomeLanding({ language }: { language: Lang }) {
                                 <CardContent sx={{ textAlign: "center" }}>
                                     <Typography variant="h6" component="h3" gutterBottom sx={{ fontWeight: 700 }}>{title}</Typography>
                                     <Typography variant="body2" color="text.secondary">{text}</Typography>
-                                    {language === "ar" && INDUSTRY_PAGES[index] && (
+                                    {language === "ar" && (
                                         <Typography component={Link} href={`/${INDUSTRY_PAGES[index]}`} variant="body2" sx={{ display: "inline-block", mt: 1, color: "#81c784", fontWeight: 700 }}>
                                             تفاصيل أكتر
                                         </Typography>

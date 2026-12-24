@@ -14,7 +14,7 @@ import getTheme from "@/lib/theme";
 /** Pieces shared by the home page and the per-industry pages. */
 
 const PHONES = ["201060168136", SALES_WHATSAPP];
-const FOOTER_LINKS = [["/qr-restaurants", "QR للمطاعم"], ["/qr-clinics", "QR للعيادات"]];
+const FOOTER_LINKS = [["/qr-restaurants", "QR للمطاعم"], ["/qr-shops", "QR للمحلات"], ["/qr-clinics", "QR للعيادات"], ["/qr-real-estate", "QR للعقارات"]];
 const STEP_ICONS = [People, Smartphone, QrCode2];
 export const section = { py: { xs: 6, md: 10 } };
 

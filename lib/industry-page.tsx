@@ -5,7 +5,7 @@ import { fetchClientList } from "@/lib/backend";
 import { INDUSTRIES, type IndustrySlug } from "@/lib/industries";
 import { SITE_URL } from "@/lib/site";
 
-/** Metadata and server part shared by /qr-restaurants and /qr-clinics. */
+/** Metadata and server part shared by the per-industry pages (/qr-restaurants, /qr-shops…). */
 export function industryMetadata(slug: IndustrySlug): Metadata {
     const { metaTitle: title, metaDescription: description, image } = INDUSTRIES[slug];
     const url = `${SITE_URL}/${slug}`;
