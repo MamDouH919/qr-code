@@ -4,7 +4,8 @@ import Image from 'next/image';
 import React from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
-const DrDaliaForm = () => {
+/** `showPayment`: the fixed InstaPay badge, shown until payment methods are set in the dashboard. */
+const DrDaliaForm = ({ showPayment = true }: { showPayment?: boolean }) => {
     const { control, handleSubmit, formState: { errors }, reset } = useForm<{ name: string, phone: string }>(
         {
             defaultValues: {
@@ -102,7 +103,7 @@ const DrDaliaForm = () => {
                 </form>
                 <Divider />
                 <Stack my={2} spacing={2}>
-                    <Stack
+                    {showPayment && <Stack
                         direction="row"
                         spacing={2}
                         justifyContent={"center"}
@@ -122,7 +123,7 @@ const DrDaliaForm = () => {
                                 style={{ objectFit: "contain", objectPosition: "center" }}
                             />
                         </Avatar>
-                    </Stack>
+                    </Stack>}
                     <Stack
                         direction="row"
                         spacing={2}

@@ -15,6 +15,7 @@ import Description from "@/components/Description";
 import GalleryCarousel from "@/components/FanceBox";
 import PepoGallery from "@/components/PepoGallery";
 import Footer from "@/components/Footer";
+import PaymentMethods, { usablePayments } from "@/components/PaymentMethods";
 import PromoBanner from "@/components/PromoBanner";
 import LanguageIcon from "@/components/LanguageIcon";
 import SaveContact from "@/components/AddToContact";
@@ -108,6 +109,7 @@ export default function ClientLanding({ data, slug }: { data: BackendClient; slu
     const avatar = profileImage || logo;
     const phoneNumbers = data.branches.flatMap((b) => b.numbers.map((n) => n.number));
     const galleries = data.galleries.filter((g) => g.images.length > 0);
+    const payments = usablePayments(data.paymentMethods);
     const hasApps = !!(data.apps?.ios || data.apps?.android);
 
     return (
@@ -146,9 +148,11 @@ export default function ClientLanding({ data, slug }: { data: BackendClient; slu
                         )}
 
                         <Description description={pick(data.description, language)} />
-                        {slug === "dr-dalia" && <DrDaliaForm />}
+                        {slug === "dr-dalia" && <DrDaliaForm showPayment={payments.length === 0} />}
                         {slug === "arab-clinic" && <ArabClinicReviewDialog language={language} />}
                         {data.autoReplyWhatsapp && <AutoReplyWhatsapp language={language} number={data.autoReplyWhatsapp} />}
+
+                        {payments.length > 0 && <PaymentMethods methods={payments} language={language} />}
 
                         <SocialMediaLinks links={data.socials} />
 

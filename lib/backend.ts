@@ -21,6 +21,15 @@ export type BackendBranch = {
     location: string;
 };
 
+export type BackendPaymentMethod = {
+    /** instapay, vodafone_cash, orange_cash, etisalat_cash, we_pay, bank or link. */
+    type: string;
+    label?: string;
+    value: string;
+    holder?: string;
+    link?: string;
+};
+
 export type BackendRating = { average: number; count: number; distribution: number[] };
 
 export type BackendClient = {
@@ -41,6 +50,8 @@ export type BackendClient = {
     galleries: { title: string; images: string[] }[];
     images: { logo: string; background: string; profileImage: string };
     ads: BackendAd[];
+    /** Missing until the backend that serves it is deployed. */
+    paymentMethods?: BackendPaymentMethod[];
     /** Reviews can be switched off per client in the dashboard; a missing flag means open. */
     reviewsEnabled?: boolean;
     rating?: BackendRating | null;
