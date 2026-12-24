@@ -38,6 +38,8 @@ export type BackendClient = {
     name: string;
     subName: string;
     role: string;
+    /** Kind of business, chosen in the dashboard. Empty or missing = not chosen. */
+    category?: string;
     description: string | { ar?: string; en?: string };
     color: string;
     secondColor: string;

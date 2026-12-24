@@ -188,7 +188,7 @@ export default function ClientLanding({ data, slug }: { data: BackendClient; slu
                             />
                         )}
 
-                        <PromoBanner slug={slug} />
+                        <PromoBanner slug={slug} name={data.name} category={data.category} />
 
                         <Footer slug={slug} />
                     </Stack>
