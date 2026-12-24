@@ -14,25 +14,11 @@ const ScrollContainer = styled(Box)(({ theme }) => ({
     position: 'relative',
     overflow: 'hidden',
     padding: theme.spacing(4, 0),
-    '&::before, &::after': {
-        content: '""',
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        width: '100px',
-        zIndex: 2,
-        pointerEvents: 'none',
-        [theme.breakpoints.down('sm')]: {
-            width: '40px',
-        },
-    },
-    '&::before': {
-        left: 0,
-        background: 'linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(255,255,255,0) 100%)',
-    },
-    '&::after': {
-        right: 0,
-        background: 'linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(255,255,255,0) 100%)',
+    // Fades both ends. Symmetric on purpose: the RTL style plugin mirrors left/right rules.
+    '--fade': '100px',
+    maskImage: 'linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent)',
+    [theme.breakpoints.down('sm')]: {
+        '--fade': '40px',
     },
 }));
 
@@ -49,11 +35,12 @@ const ScrollTrack = styled(Box)(({ theme }) => ({
         animation: 'scroll 30s linear infinite',
     },
     '@keyframes scroll': {
+        // `translate`, not `transform`: the RTL style plugin flips translateX, which runs the strip off screen.
         '0%': {
-            transform: 'translateX(0)',
+            translate: '0 0',
         },
         '100%': {
-            transform: 'translateX(-50%)',
+            translate: '-50% 0',
         },
     },
 }));
