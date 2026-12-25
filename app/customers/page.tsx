@@ -44,6 +44,7 @@ const LOCAL_PAGES: { id: string; name: string }[] = [
     { id: "qr-shops", name: "Shops page (/qr-shops)" },
     { id: "qr-clinics", name: "Clinics page (/qr-clinics)" },
     { id: "qr-real-estate", name: "Real estate page (/qr-real-estate)" },
+    { id: "qr-cars", name: "Cars page (/qr-cars)" },
 ];
 
 async function localRows(day: string): Promise<CustomerRow[]> {

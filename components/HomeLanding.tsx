@@ -26,6 +26,7 @@ const translations = {
             ["محلات", "صور المنتجات والعروض والسوشيال ميديا"],
             ["عيادات ودكاترة", "الخدمات والعناوين وأرقام الحجز"],
             ["عقارات", "صور المشاريع وطرق التواصل"],
+            ["سيارات", "صور العربيات وأرقام الحجز والصيانة"],
         ],
         featuresTitle: "إيه اللي هتلاقيه في صفحتك؟",
         featuresSubtitle: "كل اللي عميلك محتاجه، من غير ما ينزّل تطبيق",
@@ -54,6 +55,7 @@ const translations = {
             ["Shops", "Product photos, offers and social media"],
             ["Clinics & doctors", "Services, addresses and booking numbers"],
             ["Real estate", "Project photos and contact details"],
+            ["Cars", "Car photos, booking and service numbers"],
         ],
         featuresTitle: "What's on your page?",
         featuresSubtitle: "Everything your customer needs, with no app to install",
@@ -75,10 +77,11 @@ const INDUSTRY_IMAGES = [
     "/retail-clothing-store-with-qr-code-displays-and-sh.jpg",
     "/professional-healthcare-clinic-waiting-room-with-q.jpg",
     "/modern-real-estate-office-with-qr-codes-for-proper.jpg",
+    "/car-with-qr-code-on-rear-window.jpg",
 ];
 
 /** Each industry's own page, in the order of the cards. Those pages are Arabic only. */
-const INDUSTRY_PAGES: IndustrySlug[] = ["qr-restaurants", "qr-shops", "qr-clinics", "qr-real-estate"];
+const INDUSTRY_PAGES: IndustrySlug[] = ["qr-restaurants", "qr-shops", "qr-clinics", "qr-real-estate", "qr-cars"];
 
 /** The marketing home page. Arabic by default, English at /?lang=en. */
 export default function HomeLanding({ language }: { language: Lang }) {
@@ -104,12 +107,12 @@ export default function HomeLanding({ language }: { language: Lang }) {
 
             <Container maxWidth="lg" sx={section}>
                 <SectionTitle title={t.industriesTitle} subtitle={t.industriesSubtitle} />
-                <Grid container spacing={3}>
+                <Grid container spacing={3} sx={{ justifyContent: "center" }}>
                     {t.industries.map(([title, text], index) => (
-                        <Grid size={{ xs: 12, sm: 6, md: 3 }} key={title}>
+                        <Grid size={{ xs: 12, sm: 6, md: 12 / 5 }} key={title}>
                             <Card sx={{ height: "100%" }}>
                                 <Box sx={{ position: "relative", aspectRatio: "16/9" }}>
-                                    <Image src={INDUSTRY_IMAGES[index]} alt="" fill style={{ objectFit: "cover" }} sizes="(max-width: 600px) 100vw, (max-width: 960px) 50vw, 25vw" />
+                                    <Image src={INDUSTRY_IMAGES[index]} alt="" fill style={{ objectFit: "cover" }} sizes="(max-width: 600px) 100vw, (max-width: 960px) 50vw, 20vw" />
                                 </Box>
                                 <CardContent sx={{ textAlign: "center" }}>
                                     <Typography variant="h6" component="h3" gutterBottom sx={{ fontWeight: 700 }}>{title}</Typography>
