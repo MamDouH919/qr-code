@@ -40,6 +40,7 @@ function toRow(client: BackendClientStats): CustomerRow {
  */
 const LOCAL_PAGES: { id: string; name: string }[] = [
     { id: "get-qr", name: "Signup form (/get-qr)" },
+    { id: "qr-generator", name: "Free QR generator (/qr-generator)" },
     { id: "qr-restaurants", name: "Restaurants page (/qr-restaurants)" },
     { id: "qr-shops", name: "Shops page (/qr-shops)" },
     { id: "qr-clinics", name: "Clinics page (/qr-clinics)" },

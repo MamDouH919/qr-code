@@ -54,7 +54,7 @@ function countVisit(slug: string): Promise<number | null> {
 }
 
 /** Marketing pages: visits are counted for the dashboard, but the number is not shown to visitors. */
-const UNBADGED = new Set(INDUSTRY_SLUGS.map((slug) => `/${slug}`));
+const UNBADGED = new Set([...INDUSTRY_SLUGS, "qr-generator"].map((slug) => `/${slug}`));
 
 /**
  * Records the visit and shows the running visitor count.

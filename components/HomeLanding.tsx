@@ -2,13 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Box, Card, CardContent, Container, Grid, Stack, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, Container, Grid, Stack, Typography } from "@mui/material";
 import { BarChart, Language, Palette, Payments, Schedule, Star } from "@mui/icons-material";
 
 import CustomerImagesSection from "@/components/Customers";
 import { ClosingSection, Hero, MarketingShell, PricingSection, SectionTitle, StepsSection, section } from "@/components/MarketingParts";
 import type { IndustrySlug } from "@/lib/industries";
 import type { Lang } from "@/lib/plans";
+import { layoutQr, svgDataUrl } from "@/lib/qr-design";
+import { SITE_URL } from "@/lib/site";
 
 const translations = {
     ar: {
@@ -83,6 +85,30 @@ const INDUSTRY_IMAGES = [
 /** Each industry's own page, in the order of the cards. Those pages are Arabic only. */
 const INDUSTRY_PAGES: IndustrySlug[] = ["qr-restaurants", "qr-shops", "qr-clinics", "qr-real-estate", "qr-cars"];
 
+const SAMPLE_QR = svgDataUrl(
+    layoutQr(`${SITE_URL}/qr-generator`, { color: "#2e7d32", color2: "#0b3d17", background: "#ffffff", body: "rounded", frame: "rounded", ball: "rounded" }, null).svg,
+);
+
+/** Points to the free generator, which is Arabic only. */
+function FreeQrBanner() {
+    return (
+        <Container maxWidth="lg" sx={section}>
+            <Card sx={{ border: 1, borderColor: "primary.main" }}>
+                <CardContent component={Stack} direction={{ xs: "column", sm: "row" }} useFlexGap sx={{ gap: { xs: 3, md: 5 }, alignItems: "center", p: { xs: 3, md: 5 } }}>
+                    <Box component="img" src={SAMPLE_QR} alt="" sx={{ width: { xs: 160, md: 200 }, height: "auto", borderRadius: 2, flexShrink: 0 }} />
+                    <Box sx={{ textAlign: { xs: "center", sm: "start" } }}>
+                        <Typography component="h2" sx={{ fontWeight: 800, fontSize: { xs: "1.6rem", md: "2.1rem" }, mb: 1 }}>محتاج QR Code بس؟ اعمله مجاناً</Typography>
+                        <Typography color="text.secondary" sx={{ fontSize: "1.1rem", lineHeight: 1.9, mb: 2.5 }}>
+                            حط أي رابط، اختار اللون والشكل، وضيف اللوجو بتاعك. نزّله جاهز للطباعة من غير تسجيل.
+                        </Typography>
+                        <Button component={Link} href="/qr-generator" variant="outlined" color="inherit" size="large">اعمل QR مجاناً</Button>
+                    </Box>
+                </CardContent>
+            </Card>
+        </Container>
+    );
+}
+
 /** The marketing home page. Arabic by default, English at /?lang=en. */
 export default function HomeLanding({ language }: { language: Lang }) {
     const t = translations[language];
@@ -128,6 +154,8 @@ export default function HomeLanding({ language }: { language: Lang }) {
                     ))}
                 </Grid>
             </Container>
+
+            {language === "ar" && <FreeQrBanner />}
 
             <Container maxWidth="lg" sx={section}>
                 <SectionTitle title={t.featuresTitle} subtitle={t.featuresSubtitle} />

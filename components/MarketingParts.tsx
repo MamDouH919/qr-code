@@ -19,7 +19,7 @@ const STEP_ICONS = [People, Smartphone, QrCode2];
 export const section = { py: { xs: 6, md: 10 } };
 
 /** `source` is stored with the request, so the dashboard shows which page brought it. */
-const signupHref = (language: Lang, source: string, plan?: PlanId) =>
+export const signupHref = (language: Lang, source: string, plan?: PlanId) =>
     `/get-qr?ref=${source}&lang=${language}${plan ? `&plan=${plan}` : ""}`;
 
 const translations = {
@@ -111,7 +111,7 @@ export function IconCircle({ children }: { children: ReactNode }) {
     );
 }
 
-function TopBar({ language, switchHref }: { language: Lang; switchHref?: string }) {
+export function TopBar({ language, switchHref }: { language: Lang; switchHref?: string }) {
     const t = translations[language];
     return (
         <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", py: 2 }}>
@@ -313,7 +313,14 @@ export function ClosingSection({ language, source }: { language: Lang; source: s
 
             <Container component="footer" maxWidth="lg" sx={{ py: 5 }}>
                 <Stack direction={{ xs: "column", sm: "row" }} useFlexGap sx={{ gap: 4, justifyContent: "space-between" }}>
-                    <Typography color="text.secondary" sx={{ maxWidth: 360 }}>{t.footerAbout}</Typography>
+                    <Box sx={{ maxWidth: 360 }}>
+                        <Typography color="text.secondary">{t.footerAbout}</Typography>
+                        {language === "ar" && (
+                            <Typography component={Link} href="/qr-generator" sx={{ display: "inline-block", mt: 1, color: "#81c784", textDecoration: "none" }}>
+                                اعمل QR Code مجاناً
+                            </Typography>
+                        )}
+                    </Box>
                     {language === "ar" && (
                         <Box>
                             <Typography sx={{ fontWeight: 700, mb: 1 }}>حسب نشاطك</Typography>

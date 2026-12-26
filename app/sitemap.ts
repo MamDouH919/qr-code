@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { url: SITE_URL, priority: 1, alternates: { languages } },
         { url: `${SITE_URL}/?lang=en`, priority: 0.8, alternates: { languages } },
         { url: `${SITE_URL}/get-qr`, priority: 0.9 },
+        { url: `${SITE_URL}/qr-generator`, priority: 0.9 },
         ...INDUSTRY_SLUGS.map((slug) => ({ url: `${SITE_URL}/${slug}`, priority: 0.9 })),
         { url: `${SITE_URL}/mountain`, priority: 0.5 },
         ...clients.filter(({ id }) => !HIDDEN_IDS.has(id)).map(({ id }) => ({ url: `${SITE_URL}/${id}`, priority: 0.6 })),
